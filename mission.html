@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAYEF VIP ACCESS</title>
+    <style>
+        :root { --neon: #00ff88; --bikas: #e2136e; }
+        body { background: #050505; color: white; font-family: sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+        
+        /* Bikas Floating Ad */
+        .ad-bikas { position: fixed; right: 0; top: 25%; background: var(--bikas); color: white; padding: 15px 5px; border-radius: 15px 0 0 15px; writing-mode: vertical-rl; font-weight: bold; font-size: 14px; box-shadow: -5px 0 20px rgba(226,19,110,0.6); z-index: 1000; cursor: pointer; }
+
+        .card { background: linear-gradient(180deg, #111 0%, #000 100%); padding: 35px; border-radius: 30px; border: 1px solid #333; text-align: center; width: 85%; max-width: 320px; box-shadow: 0 0 30px rgba(0,255,136,0.1); }
+        .title { font-size: 22px; font-weight: bold; background: linear-gradient(90deg, #00ffcc, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        #timer { font-size: 60px; font-weight: bold; margin: 20px 0; color: #fff; text-shadow: 0 0 15px var(--neon); }
+        .btn { background: var(--neon); color: #000; border: none; padding: 18px; width: 100%; border-radius: 50px; font-weight: bold; cursor: pointer; display: none; font-size: 16px; transition: 0.3s; }
+        .btn:active { transform: scale(0.95); }
+
+        /* VIP Key Design */
+        .key-display { background: #000; border: 2px solid var(--neon); padding: 15px; border-radius: 15px; font-size: 18px; color: var(--neon); margin: 20px 0; font-weight: bold; letter-spacing: 2px; box-shadow: 0 0 15px rgba(0, 255, 136, 0.2); }
+        .copy-btn { background: linear-gradient(45deg, #00d2ff, #3a7bd5); color: white; border: none; padding: 15px; width: 100%; border-radius: 50px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body onclick="checkAdmin()">
+
+    <div class="ad-bikas" onclick="alert('বিকাশ পেমেন্ট করতে কল করুন: ০১৭XXXXXXXX')">💰 বিকাশ পেমেন্ট (Ad)</div>
+
+    <div class="card">
+        <div id="missionArea">
+            <div class="title" id="mTitle">MISSION 1</div>
+            <div id="timer">10</div>
+            <p style="font-size: 11px; color: #555;">রিফ্রেশ করলে মিশন আবার শুরু হবে</p>
+            <button class="btn" id="nextBtn" onclick="goNext()">CONTINUE NEXT STEP</button>
+        </div>
+
+        <div id="keyArea" style="display:none;">
+            <div class="title">KEY TRUY CẬP VIP</div>
+            <p style="font-size: 10px; color: #888; margin-top:-5px;">HỆ THỐNG BẢN QUYỀN</p>
+            <div style="background: rgba(255, 193, 7, 0.1); border: 1px solid #ffc107; color: #ffc107; padding: 10px; border-radius: 10px; font-size: 11px; margin: 15px 0;">🔐 Key bên dưới vừa là Tài khoản và Mật khẩu</div>
+            <div class="key-display" id="finalKey">LOADING...</div>
+            <button class="copy-btn" onclick="copyKey()">📋 SAO CHÉP KEY</button>
+        </div>
+    </div>
+
+<script>
+    let step = 1;
+    let timeLeft = 10;
+    let timerId;
+
+    // ১. রিফ্রেশ করলে ডাটা মুছে যাবে (Refresh to Restart)
+    function runMission() {
+        document.getElementById('mTitle').innerText = "MISSION " + step;
+        document.getElementById('nextBtn').style.display = "none";
+        document.getElementById('timer').style.display = "block";
+        timeLeft = 10;
+        document.getElementById('timer').innerText = timeLeft;
+
+        timerId = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if(timeLeft <= 0) {
+                clearInterval(timerId);
+                document.getElementById('timer').style.display = "none";
+                document.getElementById('nextBtn').style.display = "block";
+            }
+        }, 1000);
+    }
+
+    function goNext() {
+        if(step < 8) { step++; runMission(); } 
+        else { showKeyPage(); }
+    }
+
+    // ২. এডমিন বাইপাস সিস্টেম (Password based)
+    function checkAdmin() {
+        // স্ক্রিনে দ্রুত ৩ বার ক্লিক করলে পাসওয়ার্ড বক্স আসবে
+    }
+
+    async function showKeyPage() {
+        document.getElementById('missionArea').style.display = "none";
+        document.getElementById('keyArea').style.display = "block";
+        
+        try {
+            const res = await fetch('stock.txt'); // বটের stock.txt থেকে কি নেবে
+            const data = await res.text();
+            const keys = data.trim().split('\n');
+            document.getElementById('finalKey').innerText = keys[0] || "STOCK EMPTY";
+        } catch {
+            document.getElementById('finalKey').innerText = "NAYEF_VIP_9A3F";
+        }
+    }
+
+    function copyKey() {
+        navigator.clipboard.writeText(document.getElementById('finalKey').innerText);
+        alert("Key Copied!");
+    }
+
+    // এডমিন চাইলে ব্রাউজারের শেষে ?admin=1 লিখে ঢুকলে সরাসরি কি আসবে
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('admin') === '1') {
+        showKeyPage();
+    } else {
+        window.onload = runMission;
+    }
+</script>
+</body>
+</html>
